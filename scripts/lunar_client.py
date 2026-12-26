@@ -13,7 +13,7 @@ Each target has its own data folder, <dir>/<target>/ (-Dlunar.dataDir): the jars
 where Lunar looks for them, natives/ and textures/ (the cosmetic, emote, spray and badge lists are there). Files the
 targets share are downloaded once, into <dir>/files/, and linked; so is Lunar's Java, in <dir>/jre/.
 
-The games start with lunar-replay's Launch and look every server up in <dir>/setup/, so <dir> also needs lunar-replay.jar
+The games start with lunar-launch.jar's Launch and look every server up in <dir>/setup/, so <dir> also needs that jar
 and the setup folder that lunar-replay's serve or record writes (--setup).
 
 Nothing in ~/.lunarclient is read or written. Only the standard library.
@@ -36,8 +36,8 @@ VERSIONS_API = "https://api.lunarclientprod.com/launcher/metadata/versions/lunar
 MOD_LOADERS = ("forge", "fabric")
 LAUNCHER_VERSION = "3.8.5"
 USER_AGENT = "Lunar Client Launcher v" + LAUNCHER_VERSION
-MAIN_CLASS = "ing.prometheusreengineer.minecraft.lunar.replay.Launch"
-REPLAY = "lunar-replay.jar"
+MAIN_CLASS = "ing.prometheusreengineer.minecraft.lunar.launch.Launch"
+LAUNCH = "lunar-launch.jar"
 RELEASE = "no-canary"
 # During a rollout every installation gets either the new build or, with this prefix, the release it's compared against.
 CONTROL = "control:"
@@ -197,7 +197,7 @@ def fetch(target, root):
         "id": version, "type": "release", "mainClass": MAIN_CLASS,
         "assetIndex": {"id": ".".join(version.split(".")[:2])},
         "java": java_runtime(root, data["jre"]),
-        "classpath": [REPLAY] + ["%s/offline/multiver/%s" % (target, name) for name in class_path],
+        "classpath": [LAUNCH] + ["%s/offline/multiver/%s" % (target, name) for name in class_path],
         "mods": "mods/%s-%s" % (module, version),
         "arguments": {
             "jvm": data["jre"].get("extraArguments", []) + [

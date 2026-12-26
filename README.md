@@ -13,6 +13,7 @@ job that runs several times a day.
 - **The `snapshot` branch**: a test fixture for the patch's CI. It holds:
   - `published.jsonl`: what Lunar's servers answered one session of the test account, stripped of the account's data;
   - `lunar-replay.jar`, which plays it back as Lunar's servers on loopback;
+  - `lunar-launch.jar`, the games' main class, which signs Lunar in as Verity's player;
   - `lunar_client.py`, which downloads Lunar for a game without its launcher;
   - `manifest.json`: when it was recorded, and by which run.
 
@@ -23,13 +24,13 @@ job that runs several times a day.
 
 `record.yml` runs every 6 hours, on main only (GitHub runs it less often):
 
-1. Download the latest Lunar, build `lunar-replay`, and run its unit tests.
+1. Download the latest Lunar, build `lunar-launch` and `lunar-replay`, and run their unit tests.
 2. Start `lunar-replay record` on port 443, and one game with
    [Verity](https://github.com/prometheusreengineering/verity): Fabric 1.21.11 with plain Lunar (no Prometheus patch),
    signed in with the test account.
 3. The game reaches Lunar's authenticator and websocket through the recorder, which passes everything on to the real ones.
    It cuts the answers down to what can be published, and only then writes them to a file.
-4. The recording, `lunar-replay.jar`, `lunar_client.py` and `manifest.json` replace the single commit on `snapshot`.
+4. The recording, both jars, `lunar_client.py` and `manifest.json` replace the single commit on `snapshot`.
 5. New and changed entries of Lunar's public lists go into `cosmetics.json` on main, and those gone from them into
    `gone.json`.
 

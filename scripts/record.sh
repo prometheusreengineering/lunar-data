@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 python -I scripts/lunar_client.py fetch lunar 1.21.11-fabric
-cp target/lunar-replay.jar lunar/
+cp launch/target/lunar-launch.jar replay/target/lunar-replay.jar lunar/
 cp lunar/1.21.11-fabric/offline/multiver/lunar.jar lunar/ # its messages, for the recorder
 rm -f published.jsonl lunar/setup/trust.p12
 java -jar lunar/lunar-replay.jar record --setup lunar/setup --out published.jsonl &
