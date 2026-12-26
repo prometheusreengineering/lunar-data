@@ -39,6 +39,8 @@ USER_AGENT = "Lunar Client Launcher v" + LAUNCHER_VERSION
 MAIN_CLASS = "ing.prometheusreengineer.minecraft.lunar.replay.Launch"
 REPLAY = "lunar-replay.jar"
 RELEASE = "no-canary"
+# During a rollout every installation gets either the new build or, with this prefix, the release it's compared against.
+CONTROL = "control:"
 
 
 def request(url, data=None):
@@ -106,7 +108,8 @@ def launch_data(target):
         }))
         if not data.get("success"):
             raise SystemExit("Lunar's launch API refused %s: %s" % (target, json.dumps(data)[:500]))
-        if data.get("canaryToken", RELEASE) == RELEASE:
+        token = data.get("canaryToken", RELEASE)
+        if token == RELEASE or token.startswith(CONTROL):
             return data
     raise SystemExit("Lunar's launch API only gave canary builds of " + target)
 

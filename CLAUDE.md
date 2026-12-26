@@ -24,6 +24,6 @@ are its `recording.py`: change them there.
   - The logins for cosmetics, emotes, sprays and badges come only once Lunar has loaded its lists, and a first start spends
     over a minute building a class cache.
 - **`lunar_client.py`** is the only copy: the patch's CI takes it from the snapshot. Lunar's launch API gives some
-  installations a canary build; it asks again until it gets a release.
+  installations a canary build; it asks again until it gets a release (`no-canary`, or `control:<id>` while a rollout runs, when nobody gets `no-canary`).
 - **Code style:** Java 17 (`Launch` runs in the game's own Java); match the surrounding code; sparse comments that explain
   why. Conventional Commits.
