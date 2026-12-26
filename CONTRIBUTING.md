@@ -10,6 +10,8 @@ Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/
 
 ## Code Contributions
 
+### Building and testing
+
 `python scripts/lunar_client.py jar lib/lunar.mock.jar` downloads Lunar's jar to compile against, then `mvn -B package`
 (Java 25) builds and tests two modules: `launch`, which runs inside the game and targets Java 8, and `replay`, which only
 our CI runs and targets Java 25. `PublishedTest` cuts down a made-up session with everything a real one can leak, and `ReplayTest` signs in to one played back.

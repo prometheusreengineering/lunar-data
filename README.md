@@ -1,6 +1,6 @@
 # minecraft-lunar-data
 
-Test data for [Prometheus' Lunar patch](https://github.com/prometheusreengineering/minecraft-lunar), kept up to date by a
+Data for [Prometheus' Lunar patch](https://github.com/prometheusreengineering/minecraft-lunar), kept up to date by a
 job that runs several times a day.
 
 [![Record](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/minecraft-lunar-data/record.yml?branch=main&style=for-the-badge&label=Record)](https://github.com/prometheusreengineering/minecraft-lunar-data/actions/workflows/record.yml)
@@ -49,6 +49,17 @@ anything else that isn't on `Published`'s lists.
 which is limited to deployment branch `main`, so the only code that runs next to the token is code merged to main:
 - `build.yml` runs a pull request's code, with no secrets and no game.
 - `record.yml` has no `pull_request` trigger, and the token reaches only its Verity step.
+
+## Locally
+
+```bash
+python scripts/lunar_client.py jar lib/lunar.mock.jar    # Lunar's jar, to compile against
+mvn -B package
+java -jar verity-cli.jar account login                   # once, with the account to record with
+VERITY_CLI=/path/to/verity-cli.jar scripts/record.sh     # records published.jsonl
+```
+
+On Linux, port 443 needs `sudo sysctl -w net.ipv4.ip_unprivileged_port_start=443`. [CONTRIBUTING.md](CONTRIBUTING.md#replaying) explains how to play a recording back.
 
 ## Disclaimer
 
