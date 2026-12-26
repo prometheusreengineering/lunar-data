@@ -8,6 +8,7 @@
     <artifactId>minecraft-lunar-data</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
+    <description>Records Lunar Client's sign-in and cosmetics, and plays them back to test games.</description>
 
     <!-- The replay needs lib/lunar.mock.jar: run scripts/lunar_client.py jar lib/lunar.mock.jar first. -->
     <modules>
