@@ -53,7 +53,7 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - uses: prometheusreengineering/.github/ci@feat/recordings
+      - uses: prometheusreengineering/.github/ci@v1
       - name: Fetch the latest Lunar
         run: |
           python3 -I scripts/lunar_client.py jar lib/lunar.mock.jar
@@ -122,7 +122,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: prometheusreengineering/.github/ci@feat/recordings
+      - uses: prometheusreengineering/.github/ci@v1
       - name: Open or close the issue
         env:
           GH_TOKEN: ${{ github.token }}
