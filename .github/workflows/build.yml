@@ -1,6 +1,6 @@
 name: Build
 
-# Builds and unit-tests lunar-replay, on pull requests and pushes to main. No secrets, no environment
+# Builds and unit-tests lunar-launch and lunar-replay, on pull requests and pushes to main. No secrets, no environment
 # and no game, so pull requests (forks too) need no approval. Recording (with the account) only runs from main, in
 # record.yml. The same as in the other data repositories.
 on:
@@ -78,7 +78,7 @@ jobs:
         if: always()
         with:
           name: unit-${{ matrix.name }}
-          path: "target/surefire-reports/TEST-*.xml"
+          path: "*/target/surefire-reports/TEST-*.xml"
           if-no-files-found: warn
 
   # What pr-report.yml needs to publish the Tests check for this run: the event that started it.
