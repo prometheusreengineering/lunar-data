@@ -1,0 +1,12 @@
+{
+  "name": "lunar-data-record",
+  "description": "Plain Lunar Client (no Prometheus patch, no mods) signed in with the test account. Lunar signs in and asks its servers for everything itself; lunar-replay's record mode, already running, passes its connections on to them and writes published.jsonl from the answers. Verity can't install Lunar, so scripts/lunar_client.py downloads it into lunar/ first. Nothing in the game reports to Verity, so the run passes after smokeSec: a first start spends over a minute building Lunar's class cache.",
+  "targets": [
+    { "minecraft": "1.21.11", "loader": "fabric", "client": "lunar/1.21.11-fabric.json" }
+  ],
+  "mods": [],
+  "account": { "type": "msa" },
+  "jvm": { "memoryMb": 3072 },
+  "display": { "mode": "headless" },
+  "test": { "startupTimeoutSec": 600, "timeoutSec": 900, "smokeSec": 300 }
+}

@@ -1,0 +1,130 @@
+name: Record
+
+# Every 6 hours (GitHub may run it less often): one game with plain Lunar Client signs in with the test account
+# through lunar-replay's record mode, which passes its connections on to Lunar's servers and writes down what they send
+# about the player, already cut down to what can be published (Published.java). It goes, with lunar-replay and the script
+# that downloads Lunar, to the snapshot branch, which the Lunar patch's CI replays.
+#
+# Only main runs here: no pull_request trigger, and the token's environment (verity-account, deployment branches:
+# main) refuses any other ref. So the only code that ever runs next to the token is code already merged here.
+
+on:
+  schedule:
+    - cron: "11 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    # The patches' list (minecraft-essential's verity.yml): nothing the build or the recording reads.
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+      - "**/.gitignore"
+      - .github/ISSUE_TEMPLATE/**
+      - .idea/**
+      - .run/**
+      - flake.nix
+      - flake.lock
+      - .envrc
+
+permissions:
+  contents: read
+
+# One at a time; a queued run waits instead of cancelling the one that's signed in.
+concurrency:
+  group: record
+  cancel-in-progress: false
+
+jobs:
+  record:
+    name: Record
+    runs-on: ubuntu-latest
+    environment: verity-account
+    timeout-minutes: 40
+    # Pushes the snapshot branch, and new cosmetics to main.
+    permissions:
+      contents: write
+    steps:
+      # No credentials in .git/config: the game runs in this workspace. The push below passes the token itself.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - uses: prometheusreengineering/.github/ci@feat/recordings
+      - name: Fetch the latest Lunar
+        run: |
+          python3 -I scripts/lunar_client.py jar lib/lunar.mock.jar
+          python3 -I scripts/lunar_client.py fetch lunar 1.21.11-fabric
+      - name: Build and unit test
+        run: mvn -B package
+      # On port 443, where Lunar's servers are. It sees the account's connections, but reads only the answers to the calls
+      # Published lists, and writes nothing else.
+      - name: Start the recorder
+        run: |
+          sudo sysctl -w net.ipv4.ip_unprivileged_port_start=443
+          cp target/lunar-replay.jar lib/lunar.mock.jar lunar/
+          mv lunar/lunar.mock.jar lunar/lunar.jar
+          python3 -I "$PROMETHEUS_CI/recording.py" start lunar --jar lunar-replay.jar --ready 443 -- \
+            record --setup lunar/setup --out published.jsonl
+      - name: Record
+        uses: prometheusreengineering/verity@v2
+        env:
+          VERITY_MSA_REFRESH_TOKEN: ${{ secrets.VERITY_MSA_REFRESH_TOKEN }}
+        with:
+          profile: verity-record.json
+          report-dir: record-report
+      # The recorder writes it only once it has everything a replay needs, and nothing personal is in it.
+      - name: Collect the recording
+        if: ${{ !cancelled() }}
+        run: |
+          cat lunar/replay.log
+          kill "$(cat lunar/replay.pid)" || true
+          [ -f published.jsonl ] || { echo "::error::Lunar never got the account's items from its servers"; exit 1; }
+          head -1 published.jsonl
+      - name: Publish the snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          dir="$(mktemp -d)"
+          cp published.jsonl target/lunar-replay.jar scripts/lunar_client.py "$dir"/
+          jq -n --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg run "$RUN_URL" --arg commit "$(git rev-parse HEAD)" \
+            --argjson version "$(head -1 published.jsonl | jq .version)" \
+            '{recordedAt: $at, version: $version, run: $run, dataCommit: $commit}' > "$dir/manifest.json"
+          cat "$dir/manifest.json"
+          python3 -I "$PROMETHEUS_CI/recording.py" publish "$dir"
+      # What Lunar's public lists hold now, added to everything they ever held; gone.json is what they no longer do, which
+      # the patch puts back. No account needed, so a failed recording doesn't hold it up.
+      - name: Remember the catalog
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -I scripts/catalog.py catalog.json
+          python3 -I "$PROMETHEUS_CI/recording.py" remember catalog.json cosmetics.json --gone gone.json
+
+  # A failed recording is otherwise easy to miss: the patch's CI keeps replaying the last good snapshot. So a second
+  # failure in a row opens an issue (one at a time), and the next success closes it. Runs without the account's
+  # environment, so it never sees the token.
+  alert:
+    name: Alert
+    needs: record
+    if: ${{ always() && (needs.record.result == 'failure' || needs.record.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: read # the previous run's result
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prometheusreengineering/.github/ci@feat/recordings
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.record.result }}
+        run: python3 -I "$PROMETHEUS_CI/recording.py" alert --result "$RESULT" --body .github/recording-failed.md
