@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for reporting! This repository only records the test session and replays it to the Lunar patch's CI.
         Problems with the patch in your game go to
-        [minecraft-lunar](https://github.com/prometheusreengineering/minecraft-lunar/issues/new/choose). Never attach a
+        [lunar](https://github.com/prometheusreengineering/lunar/issues/new/choose). Never attach a
         raw `recording.jsonl`: it holds your account's session.
   - type: dropdown
     id: part

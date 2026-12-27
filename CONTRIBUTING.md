@@ -3,7 +3,7 @@
 Want help contributing? Join the [Discord](https://discord.gg/BFDWmPfmXg)!
 
 This repository records the test account's Lunar session and serves it to the
-[Lunar patch](https://github.com/prometheusreengineering/minecraft-lunar)'s CI. Problems with the patch itself go to its
+[Lunar patch](https://github.com/prometheusreengineering/lunar)'s CI. Problems with the patch itself go to its
 repository.
 
 Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) in your pull request titles.
