@@ -1,10 +1,10 @@
-# minecraft-lunar-data
+# lunar-data
 
-Data for [Prometheus' Lunar patch](https://github.com/prometheusreengineering/minecraft-lunar), kept up to date by a
+Data for [Prometheus' Lunar patch](https://github.com/prometheusreengineering/lunar), kept up to date by a
 job that runs several times a day.
 
-[![Record](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/minecraft-lunar-data/record.yml?branch=main&style=for-the-badge&label=Record)](https://github.com/prometheusreengineering/minecraft-lunar-data/actions/workflows/record.yml)
-[![Build](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/minecraft-lunar-data/build.yml?branch=main&style=for-the-badge&label=Build)](https://github.com/prometheusreengineering/minecraft-lunar-data/actions/workflows/build.yml)
+[![Record](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/lunar-data/record.yml?branch=main&style=for-the-badge&label=Record)](https://github.com/prometheusreengineering/lunar-data/actions/workflows/record.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/lunar-data/build.yml?branch=main&style=for-the-badge&label=Build)](https://github.com/prometheusreengineering/lunar-data/actions/workflows/build.yml)
 [![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
 
 - **[`cosmetics.json`](cosmetics.json)**: every cosmetic, emote, spray and badge Lunar's public files have ever listed, and

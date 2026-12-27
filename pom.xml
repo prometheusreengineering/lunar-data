@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ing.prometheusreengineer.minecraft</groupId>
-    <artifactId>minecraft-lunar-data</artifactId>
+    <artifactId>lunar-data</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <description>Records Lunar Client's sign-in and cosmetics, and plays them back to test games.</description>
